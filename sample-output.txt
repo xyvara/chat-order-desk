@@ -1,0 +1,8 @@
+Messages: 10 | Live orders: 5 (of 6 detected) | Customers: 5
+Gross: ₹6387 | Collected: ₹2639 | Pending: ₹3748
+#1 Priya Sharma — Advance — total ₹1499, paid ₹500, pending ₹999
+#2 Rahul Verma — Paid — total ₹899, paid ₹899, pending ₹0
+#3 Sneha Patel — Pending — total ₹750, paid ₹0, pending ₹750
+#4 Amit Gupta — Cancelled — total ₹420, paid ₹0, pending ₹420
+#5 Kavita Singh — Delivered — total ₹240, paid ₹240, pending ₹0
+#6 Imran Khan — Advance — total ₹2999, paid ₹1000, pending ₹1999

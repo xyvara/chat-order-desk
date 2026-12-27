@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatOrder Desk — WhatsApp orders to ledger, free &amp; private</title>
+<meta name="description" content="Drop an exported WhatsApp chat and get orders, advance, pending payments and follow-ups. Free, no signup, 100% in your browser.">
+<style>
+:root{--bg:#0b1410;--card:#122019;--line:#1f3529;--txt:#e8f2ec;--mut:#9db8a8;--acc:#25d366;--warn:#ffb020;--bad:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#14532d55,transparent),var(--bg);color:var(--txt)}
+.wrap{max-width:1080px;margin:auto;padding:28px 18px 60px}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--acc);font-size:13px}
+h1{font-size:clamp(30px,5vw,52px);margin:14px 0 6px;letter-spacing:-.02em}h1 span{color:var(--acc)}
+.sub{color:var(--mut);max-width:720px;line-height:1.55}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+textarea{width:100%;min-height:210px;background:#0a120d;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font:13px ui-monospace,monospace}
+button{background:var(--acc);color:#06280f;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--mut)}
+.pill{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}.Paid,.Delivered{background:#14532d;color:#86efac}.Advance{background:#3a2c07;color:var(--warn)}.Pending,.New{background:#3b1d1d;color:#fca5a5}.Cancelled{background:#222;color:#999}
+small{color:var(--mut)}a{color:var(--acc)} .how li{margin:6px 0;color:var(--mut)} .how b{color:var(--txt)}
+</style></head><body><div class="wrap">
+<span class="badge">✦ Xyvara Labs · Free forever · No signup · 100% private</span>
+<h1>ChatOrder <span>Desk</span></h1>
+<p class="sub">Your customers already order on WhatsApp. Paid tools charge ₹1,500–₹2,999/month to organise that. Drop your exported chat here and get the order book — totals, advance, pending balance, follow-ups — in seconds. <b>Your chat never leaves this browser tab.</b></p>
+
+<div class="grid">
+<section class="card"><h3>1 · Paste or upload exported chat (.txt)</h3>
+<textarea id="input" placeholder="25/12/26, 10:02 AM - Priya: 2 pcs kurti order, total ₹1,499"></textarea>
+<div class="row"><button id="go">Build my ledger →</button><button class="ghost" id="sample">Try sample shop</button>
+<label class="ghost" style="border:1px solid var(--line);border-radius:10px;padding:10px 16px;cursor:pointer">Upload .txt<input id="file" type="file" accept=".txt" hidden></label></div>
+<p><small>WhatsApp → chat → ⋮ → More → Export chat → Without media. Android &amp; iOS formats, English + Hinglish (“chahiye”, “bhej diya”, “baki”) supported.</small></p></section>
+<section class="card"><h3>How it works</h3><ol class="how">
+<li><b>Parse</b> — every timestamped message, multiline included.</li>
+<li><b>Detect</b> — order words, quantity, ₹/Rs/$ amounts, advance vs pending.</li>
+<li><b>Attach</b> — later “paid / delivered / cancel” replies update that order.</li>
+<li><b>Act</b> — see who owes what, copy a polite follow-up, export CSV.</li></ol>
+<p><small>No WhatsApp API. No monthly fee. No server. Open-source (MIT) — check the code yourself.</small></p></section>
+</div>
+
+<div class="stats" id="stats" hidden></div>
+<section class="card" id="result" hidden><div class="row" style="justify-content:space-between;margin:0 0 8px"><h3 style="margin:0">Order ledger</h3>
+<span><select id="filter" style="background:#0a120d;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px"><option>All</option><option>Pending</option><option>Advance</option><option>Paid</option><option>Delivered</option><option>Cancelled</option><option>New</option></select>
+<button class="ghost" id="csv">Download CSV</button></span></div>
+<div style="overflow:auto"><table><thead><tr><th>Customer</th><th>Order</th><th>Qty</th><th>Total</th><th>Paid</th><th>Pending</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<p><small>Built by Xyvara Labs · Rule-based detection — always glance at the ledger before sending a reminder · Not affiliated with WhatsApp/Meta.</small></p>
+</div>
+<script type="module">
+import { analyzeChat, toCSV, followUpMessage, SAMPLE_CHAT } from "./src/core.js";
+const $=id=>document.getElementById(id); let current=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+function render(){
+  const r=analyzeChat($("input").value); current=r; const s=r.summary;
+  $("stats").hidden=false; $("result").hidden=false;
+  $("stats").innerHTML=[[s.orderCount,"live orders"],[s.customers,"customers"],[money(s.collected),"collected"],[money(s.pending),"still pending"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  const f=$("filter").value;
+  $("rows").innerHTML=r.orders.filter(o=>f==="All"||o.status===f).map(o=>`<tr><td><b>${esc(o.customer)}</b><br><small>${esc(o.date)}</small></td><td>${esc(o.item)}</td><td>${o.qty??"—"}</td><td>${money(o.total)}</td><td>${money(o.paid)}</td><td><b>${money(o.pending)}</b></td><td><span class="pill ${o.status}">${o.status}</span></td><td>${o.pending>0?`<button class="ghost" data-copy="${o.id}">Copy reminder</button>`:""}</td></tr>`).join("")||`<tr><td colspan="8">No orders found. Try the sample, or check the export format.</td></tr>`;
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const o=current.orders.find(x=>x.id==b.dataset.copy);await navigator.clipboard.writeText(followUpMessage(o));b.textContent="Copied ✓";});
+}
+$("go").onclick=render; $("filter").onchange=render;
+$("sample").onclick=()=>{$("input").value=SAMPLE_CHAT;render();};
+$("file").onchange=async e=>{const f=e.target.files[0];if(f){$("input").value=await f.text();render();}};
+$("csv").onclick=()=>{if(!current)return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([toCSV(current.orders)],{type:"text/csv"}));a.download="chat-order-ledger.csv";a.click();};
+$("input").value=SAMPLE_CHAT; render();
+</script></body></html>
