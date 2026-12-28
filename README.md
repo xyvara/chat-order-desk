@@ -4,6 +4,8 @@
 
 ### Turn an exported WhatsApp chat into an order + payment ledger — free, private, in your browser
 
+**⭐ Star this repo if it helps your shop — it tells us to keep building free tools like this, and helps other sellers find it.**
+
 *India has ~535 million WhatsApp users and millions of small shops already take orders in chat, yet the tools that organise those orders charge ₹1,500–₹3,000/month. ChatOrder Desk reads the chat export you already have and builds the order book — totals, advance, pending balance, follow-ups — in seconds, for ₹0, with your chat never leaving the browser tab.*
 
 ## The Problem We're Solving
